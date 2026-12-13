@@ -1,0 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { getJobs } from '../api';
+
+export function JobsPage() {
+  const { data: jobs, error } = useQuery({ queryKey: ['jobs'], queryFn: getJobs });
+  if (error) return <p className="errors">{error.message}</p>;
+  if (!jobs) return <p className="loading">Loading jobs…</p>;
+  return <div className="dashboard"><div className="page-heading"><div><div className="eyebrow">Workspace</div><h1>Counter estimates</h1><p className="lede">Design it. Price it. Make the next conversation easier.</p></div><Link to="/jobs/new" className="button">+ New estimate</Link></div><div className="stats-row"><div className="stat"><span>Open estimates</span><strong>{jobs.length}</strong></div><div className="stat"><span>Materials</span><strong>{new Set(jobs.map((job) => job.material)).size || '—'}</strong></div><div className="stat accent-stat"><span>Ready to design</span><strong>{jobs.length ? jobs.length : 'Start'}</strong></div></div><section className="jobs-panel"><div className="panel-header"><h2>Recent estimates</h2><span className="muted">{jobs.length ? 'Updated just now' : 'Your saved work will appear here'}</span></div>{jobs.length === 0 ? <div className="empty-state"><div className="empty-icon">✦</div><h3>Your workspace is ready</h3><p>Create your first estimate to start drawing a countertop and see a live price.</p><Link to="/jobs/new" className="button">Create first estimate</Link></div> : <div className="job-list">{jobs.map((job) => <Link to={`/jobs/${job.id}`} className="job-row" key={job.id}><span className="job-number">#{String(job.id).padStart(3, '0')}</span><span className="job-main"><strong>{job.customerName}</strong><small>{new Date(job.createdDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</small></span><span className={`material-pill ${job.material.toLowerCase()}`}>{job.material}</span><span className="row-arrow">→</span></Link>)}</div>}</section><p className="footer-note">Counter Quote · Simple estimating for thoughtful spaces</p></div>;
+}
